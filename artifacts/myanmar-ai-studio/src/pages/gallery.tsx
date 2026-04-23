@@ -7,27 +7,15 @@ import { Download, Trash2, Images } from "lucide-react";
 
 type FilterType = "all" | "image" | "video";
 
-async function downloadFile(url: string, filename: string) {
-  // Route through server proxy to bypass browser CORS on external URLs
+function downloadFile(url: string) {
+  // Open proxy URL directly — server sends Content-Disposition: attachment
   const proxyUrl = `/api/proxy/download?url=${encodeURIComponent(url)}`;
-  const resp = await fetch(proxyUrl);
-  if (!resp.ok) throw new Error(`Server error: ${resp.status}`);
-  const blob = await resp.blob();
-  const ext = blob.type.includes("video") ? "mp4" : "jpg";
-  const blobUrl = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = blobUrl;
-  a.download = `${filename}.${ext}`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+  window.open(proxyUrl, "_blank");
 }
 
 export default function GalleryPage() {
   const [filterType, setFilterType] = useState<FilterType>("all");
   const [filterCharacterId, setFilterCharacterId] = useState<number | undefined>();
-  const [downloadingId, setDownloadingId] = useState<number | null>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -54,15 +42,8 @@ export default function GalleryPage() {
     }
   };
 
-  const handleDownload = async (id: number, url: string) => {
-    setDownloadingId(id);
-    try {
-      await downloadFile(url, `myanmar-ai-studio-${id}`);
-    } catch {
-      toast({ title: "Download failed / ဒေါင်းလုဒ် မအောင်မြင်ပါ", variant: "destructive" });
-    } finally {
-      setDownloadingId(null);
-    }
+  const handleDownload = (url: string) => {
+    downloadFile(url);
   };
 
   return (
@@ -140,12 +121,11 @@ export default function GalleryPage() {
                   <div className="flex gap-1.5">
                     <button
                       data-testid={`button-download-${item.id}`}
-                      disabled={downloadingId === item.id}
-                      onClick={(e) => { e.stopPropagation(); handleDownload(item.id, item.url); }}
-                      className="flex-1 flex items-center justify-center gap-1 bg-white/20 hover:bg-white/35 text-white text-[10px] font-medium py-1.5 rounded-lg transition-all disabled:opacity-60"
+                      onClick={(e) => { e.stopPropagation(); handleDownload(item.url); }}
+                      className="flex-1 flex items-center justify-center gap-1 bg-white/20 hover:bg-white/35 text-white text-[10px] font-medium py-1.5 rounded-lg transition-all"
                     >
                       <Download className="w-3 h-3" />
-                      {downloadingId === item.id ? "..." : "Save"}
+                      Save
                     </button>
                     <button
                       data-testid={`button-delete-${item.id}`}

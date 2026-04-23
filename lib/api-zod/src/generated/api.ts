@@ -255,6 +255,19 @@ export const GenerateCaptionResponse = zod.object({
 });
 
 /**
+ * @summary Upscale image using Real-ESRGAN
+ */
+export const UpscaleImageBody = zod.object({
+  imageUrl: zod.string(),
+  scale: zod.number().optional(),
+});
+
+export const UpscaleImageResponse = zod.object({
+  imageUrl: zod.string(),
+  message: zod.string(),
+});
+
+/**
  * @summary Generate Burmese TTS audio
  */
 export const generateTtsBodyVoiceDefault = `female`;
@@ -358,6 +371,7 @@ export const GetDashboardStatsResponse = zod.object({
   totalVideos: zod.number(),
   totalCharacters: zod.number(),
   todayGenerations: zod.number(),
+  totalFavorites: zod.number(),
   topCharacter: zod.string().optional(),
   storageUsedMb: zod.number().optional(),
 });

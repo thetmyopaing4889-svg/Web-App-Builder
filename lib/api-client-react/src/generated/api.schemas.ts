@@ -196,6 +196,7 @@ export interface DashboardStats {
   totalVideos: number;
   totalCharacters: number;
   todayGenerations: number;
+  totalFavorites: number;
   topCharacter?: string;
   storageUsedMb?: number;
 }
@@ -233,6 +234,16 @@ export interface CaptionBody {
 export interface CaptionResult {
   caption: string;
   hashtags: string;
+}
+
+export interface UpscaleBody {
+  imageUrl: string;
+  scale?: number;
+}
+
+export interface UpscaleResult {
+  imageUrl: string;
+  message: string;
 }
 
 export interface RecentActivityResult {

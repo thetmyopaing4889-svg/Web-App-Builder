@@ -12,11 +12,12 @@ router.get("/stats/dashboard", async (_req, res): Promise<void> => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const [imageCount, videoCount, charCount, todayCount] = await Promise.all([
+  const [imageCount, videoCount, charCount, todayCount, favCount] = await Promise.all([
     db.select({ total: count() }).from(galleryTable).where(eq(galleryTable.type, "image")),
     db.select({ total: count() }).from(galleryTable).where(eq(galleryTable.type, "video")),
     db.select({ total: count() }).from(charactersTable),
     db.select({ total: count() }).from(galleryTable).where(gte(galleryTable.createdAt, today)),
+    db.select({ total: count() }).from(galleryTable).where(eq(galleryTable.isFavorite, true)),
   ]);
 
   // Find top character by most generations
@@ -34,6 +35,7 @@ router.get("/stats/dashboard", async (_req, res): Promise<void> => {
     totalVideos: videoCount[0]?.total ?? 0,
     totalCharacters: charCount[0]?.total ?? 0,
     todayGenerations: todayCount[0]?.total ?? 0,
+    totalFavorites: favCount[0]?.total ?? 0,
     topCharacter: topCharResult[0]?.name ?? undefined,
     storageUsedMb: 0,
   }));

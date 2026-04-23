@@ -11,6 +11,7 @@ export interface DashboardStats {
   totalVideos: number;
   totalCharacters: number;
   todayGenerations: number;
+  totalFavorites: number;
   topCharacter?: string;
   storageUsedMb?: number;
 }

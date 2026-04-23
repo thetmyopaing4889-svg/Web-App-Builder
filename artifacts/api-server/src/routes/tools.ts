@@ -211,6 +211,59 @@ Return ONLY valid JSON:
 });
 
 // ──────────────────────────────────────────────────────────────────────────────
+// POST /tools/upscale — Upscale image using HuggingFace Real-ESRGAN
+// ──────────────────────────────────────────────────────────────────────────────
+router.post("/tools/upscale", async (req, res): Promise<void> => {
+  const { imageUrl } = req.body as { imageUrl?: string };
+  if (!imageUrl) {
+    res.status(400).json({ error: "imageUrl is required" });
+    return;
+  }
+
+  const hfToken = process.env.HUGGING_FACE_TOKEN;
+  if (!hfToken) {
+    res.status(500).json({ error: "HUGGING_FACE_TOKEN not set" });
+    return;
+  }
+
+  try {
+    // Download the source image
+    const imgResp = await fetch(imageUrl, { signal: AbortSignal.timeout(20000) });
+    if (!imgResp.ok) throw new Error(`Failed to fetch image: ${imgResp.status}`);
+    const imgBuffer = await imgResp.arrayBuffer();
+
+    // Try Real-ESRGAN on HuggingFace
+    const hfResp = await fetch(
+      "https://api-inference.huggingface.co/models/ai-forever/Real-ESRGAN",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${hfToken}`,
+          "Content-Type": "application/octet-stream",
+        },
+        body: imgBuffer,
+        signal: AbortSignal.timeout(90000),
+      }
+    );
+
+    if (!hfResp.ok) {
+      const errText = await hfResp.text();
+      throw new Error(`HuggingFace error: ${hfResp.status} ${errText.slice(0, 200)}`);
+    }
+
+    const resultBuffer = await hfResp.arrayBuffer();
+    const contentType = hfResp.headers.get("content-type") ?? "image/png";
+    const base64 = Buffer.from(resultBuffer).toString("base64");
+    const dataUrl = `data:${contentType};base64,${base64}`;
+
+    res.json({ imageUrl: dataUrl, message: "Image upscaled 4x successfully" });
+  } catch (err) {
+    req.log.error({ err }, "Upscale failed");
+    res.status(500).json({ error: "Upscaling failed. Please try again." });
+  }
+});
+
+// ──────────────────────────────────────────────────────────────────────────────
 // PATCH /gallery/:id/favorite — Toggle favorite
 // ──────────────────────────────────────────────────────────────────────────────
 router.patch("/gallery/:id/favorite", async (req, res): Promise<void> => {

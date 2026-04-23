@@ -34,30 +34,33 @@ A personal TikTok content creation tool for a Burmese creator making 3D chibi fr
 
 **Frontend pages** (`artifacts/myanmar-ai-studio/src/pages/`):
 - `login.tsx` — password gate (single-user, APP_PASSWORD env var)
-- `dashboard.tsx` — stats overview + recent gallery grid
-- `generate.tsx` — image generation with 3 providers + cultural templates
+- `dashboard.tsx` — stats (images/videos/favorites/today) + 4 quick action cards + TikTok tip + recent gallery
+- `generate.tsx` — image generation with 3 providers + Quick Templates (8 pre-built Myanmar cultural prompts) + Cultural Templates dropdowns
 - `characters.tsx` — character library CRUD
-- `gallery.tsx` — filterable media gallery
+- `gallery.tsx` — filterable media gallery with favorites (star) + AI Caption modal
 - `voice.tsx` — Myanmar TTS (edge-tts Nilar/Thiha Neural)
 - `video.tsx` — image-to-video via HuggingFace LTX-Video
+- `tools.tsx` — Background Removal (RMBG-2.0) + Image Upscaling 4x (Real-ESRGAN)
 
 **Frontend features:**
 - Dark theme with pagoda gold (#D4A843 / HSL 42 65% 55%) primary color
 - Bilingual UI: English + Myanmar script throughout
 - Noto Sans Myanmar font for Myanmar text
 - Mobile-first with bottom nav on mobile, sidebar on desktop
+- PWA support (manifest.webmanifest + meta tags)
 
 ### Artifact: `api-server` (API, at port 8080)
 
 **Routes** (`artifacts/api-server/src/routes/`):
 - `auth.ts` — cookie-session auth (POST /api/auth/login, GET /api/auth/me, POST /api/auth/logout)
 - `images.ts` — image generation with fallback chain: Pollinations → HuggingFace FLUX → Gemini
-- `gallery.ts` — gallery CRUD with type/character filtering
+- `gallery.ts` — gallery CRUD with type/character filtering + PATCH /gallery/:id/favorite
 - `characters.ts` — character CRUD (seeded with 3 initial characters)
 - `tts.ts` — Myanmar TTS via edge-tts Python (my-MM-NilarNeural, my-MM-ThihaNeural)
 - `templates.ts` — hardcoded cultural data: 10 fruits, 8 costumes, 8 scenes, 4 festivals
-- `videos.ts` — HuggingFace LTX-Video image-to-video
-- `stats.ts` — dashboard stats and recent activity
+- `videos.ts` — HuggingFace LTX-Video + kie.ai Kling 2.6 + Magic Hour Kling 3.0 image-to-video
+- `stats.ts` — dashboard stats (images/videos/characters/today/favorites) and recent activity
+- `tools.ts` — POST /tools/bg-remove (HuggingFace RMBG-2.0), POST /tools/caption (Gemini vision → text → Pollinations fallback), POST /tools/upscale (HuggingFace Real-ESRGAN 4x)
 
 **Image providers** (`artifacts/api-server/src/lib/imageGen.ts`):
 1. `pollinations` — URL-based, no API key needed, fastest

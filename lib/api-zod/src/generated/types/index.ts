@@ -42,3 +42,5 @@ export * from "./recentActivity";
 export * from "./recentActivityResult";
 export * from "./templateItem";
 export * from "./templateListResult";
+export * from "./upscaleBody";
+export * from "./upscaleResult";

@@ -3,7 +3,66 @@ import { useGenerateImage, useListCharacters, useListFruits, useListCostumes, us
 import { getListCharactersQueryKey, getListFruitsQueryKey, getListCostumesQueryKey, getListScenesQueryKey, getListFestivalsQueryKey, getListGalleryQueryKey, getGetDashboardStatsQueryKey, getGetRecentActivityQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { Wand2, Sparkles, Copy, Download, ChevronDown } from "lucide-react";
+import { Wand2, Sparkles, Copy, Download, ChevronDown, Zap } from "lucide-react";
+
+const quickTemplates = [
+  {
+    id: "thingyan",
+    label: "Thingyan Festival",
+    labelMm: "သင်္ကြန်ပွဲ",
+    emoji: "💦",
+    prompt: "3D chibi kawaii watermelon baby character, wearing traditional Myanmar paso longyi, celebrating Thingyan water festival, splashing water, festive atmosphere, ultra detailed, 4K render, soft studio lighting, TikTok ready",
+  },
+  {
+    id: "shwedagon",
+    label: "Shwedagon Night",
+    labelMm: "ရွှေတိဂုံ",
+    emoji: "✨",
+    prompt: "3D chibi kawaii mango baby character, wearing gaung baung traditional head wrap, in front of the golden Shwedagon Pagoda, glittering spire background, night scene, ultra detailed, 4K render, soft studio lighting, TikTok ready",
+  },
+  {
+    id: "bagan",
+    label: "Bagan Sunset",
+    labelMm: "ပုဂံ နေ၀င်ချိန်",
+    emoji: "🏯",
+    prompt: "3D chibi kawaii coconut baby character, wearing full traditional Myanmar ceremonial outfit, among ancient Bagan pagodas at sunset, misty valley of temples, ultra detailed, 4K render, cinematic lighting, TikTok ready",
+  },
+  {
+    id: "teashop",
+    label: "Tea Shop Vibes",
+    labelMm: "လက်ဖက်ရည်ဆိုင်",
+    emoji: "🍵",
+    prompt: "3D chibi kawaii tamarind baby character, with thanaka paste applied on cheeks, at a traditional Myanmar lahpet tea shop, low tables, colorful teacups, cozy atmosphere, ultra detailed, 4K render, warm lighting, TikTok ready",
+  },
+  {
+    id: "thadingyut",
+    label: "Light Festival",
+    labelMm: "မီးထွန်းပွဲ",
+    emoji: "🕯️",
+    prompt: "3D chibi kawaii strawberry baby character, wearing htamein traditional Myanmar wrap skirt, during Thadingyut festival of lights, candles and lanterns glowing, nighttime celebration, ultra detailed, 4K render, TikTok ready",
+  },
+  {
+    id: "inle",
+    label: "Inle Lake",
+    labelMm: "အင်းလေးကန်",
+    emoji: "🚣",
+    prompt: "3D chibi kawaii pineapple baby character, wearing Shan ethnic colorful costume with embroidered patterns, at Inle Lake, traditional leg-rowing fisherman style, floating gardens, ultra detailed, 4K render, soft lighting, TikTok ready",
+  },
+  {
+    id: "market",
+    label: "Street Market",
+    labelMm: "ဈေးတန်း",
+    emoji: "🛒",
+    prompt: "3D chibi kawaii durian baby character, wearing eingyi traditional Myanmar jacket, at a vibrant Myanmar street market, colorful produce stalls, ultra detailed, 4K render, soft studio lighting, TikTok ready",
+  },
+  {
+    id: "kachin",
+    label: "Kachin Pride",
+    labelMm: "ကချင် ရိုးရာ",
+    emoji: "💎",
+    prompt: "3D chibi kawaii jackfruit baby character, wearing Kachin ethnic festival costume with intricate silver jewelry, proud expression, ultra detailed, 4K render, vibrant colors, TikTok ready",
+  },
+] as const;
 
 const providers = [
   { id: "pollinations", label: "Pollinations", labelMm: "FLUX · အမြဲ FREE", badge: "FREE", badgeColor: "text-green-400 bg-green-400/10 border-green-400/20" },
@@ -182,6 +241,33 @@ export default function GeneratePage() {
             </SelectInput>
           </div>
         )}
+      </div>
+
+      {/* Quick Templates */}
+      <div className="card-section space-y-3">
+        <div className="flex items-center gap-2">
+          <Zap className="w-3.5 h-3.5 text-amber-400" strokeWidth={1.5} />
+          <h3 className="text-xs font-semibold text-foreground">Quick Templates</h3>
+          <span className="text-[9px] text-muted-foreground/50 font-myanmar">— တစ်ချက်နှိပ် Prompt ပြည့်သည်</span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {quickTemplates.map((t) => (
+            <button
+              key={t.id}
+              data-testid={`template-${t.id}`}
+              onClick={() => setPrompt(t.prompt)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-left transition-all text-xs ${
+                prompt === t.prompt
+                  ? "bg-primary/15 border-primary/40 text-primary"
+                  : "bg-background/50 border-border hover:border-primary/30 hover:bg-primary/5 text-foreground"
+              }`}
+            >
+              <span>{t.emoji}</span>
+              <span className="font-medium">{t.label}</span>
+              <span className="text-muted-foreground/50 font-myanmar text-[10px]">{t.labelMm}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Cultural Templates */}

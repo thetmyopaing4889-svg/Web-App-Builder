@@ -43,6 +43,8 @@ import type {
   MessageResult,
   RecentActivityResult,
   TemplateListResult,
+  UpscaleBody,
+  UpscaleResult,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -1369,6 +1371,92 @@ export const useGenerateCaption = <
   TContext
 > => {
   return useMutation(getGenerateCaptionMutationOptions(options));
+};
+
+/**
+ * @summary Upscale image using Real-ESRGAN
+ */
+export const getUpscaleImageUrl = () => {
+  return `/api/tools/upscale`;
+};
+
+export const upscaleImage = async (
+  upscaleBody: UpscaleBody,
+  options?: RequestInit,
+): Promise<UpscaleResult> => {
+  return customFetch<UpscaleResult>(getUpscaleImageUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(upscaleBody),
+  });
+};
+
+export const getUpscaleImageMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof upscaleImage>>,
+    TError,
+    { data: BodyType<UpscaleBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof upscaleImage>>,
+  TError,
+  { data: BodyType<UpscaleBody> },
+  TContext
+> => {
+  const mutationKey = ["upscaleImage"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof upscaleImage>>,
+    { data: BodyType<UpscaleBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return upscaleImage(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpscaleImageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof upscaleImage>>
+>;
+export type UpscaleImageMutationBody = BodyType<UpscaleBody>;
+export type UpscaleImageMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Upscale image using Real-ESRGAN
+ */
+export const useUpscaleImage = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof upscaleImage>>,
+    TError,
+    { data: BodyType<UpscaleBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof upscaleImage>>,
+  TError,
+  { data: BodyType<UpscaleBody> },
+  TContext
+> => {
+  return useMutation(getUpscaleImageMutationOptions(options));
 };
 
 /**

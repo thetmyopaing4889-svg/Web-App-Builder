@@ -328,6 +328,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/CaptionResult"
 
+  /tools/upscale:
+    post:
+      operationId: upscaleImage
+      tags: [gallery]
+      summary: Upscale image using Real-ESRGAN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpscaleBody"
+      responses:
+        "200":
+          description: Upscaled image as base64 data URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpscaleResult"
+
   /tts/generate:
     post:
       operationId: generateTts
@@ -723,11 +742,13 @@ components:
           type: integer
         todayGenerations:
           type: integer
+        totalFavorites:
+          type: integer
         topCharacter:
           type: string
         storageUsedMb:
           type: number
-      required: [totalImages, totalVideos, totalCharacters, todayGenerations]
+      required: [totalImages, totalVideos, totalCharacters, todayGenerations, totalFavorites]
 
     RecentActivity:
       type: object
@@ -793,6 +814,24 @@ components:
         hashtags:
           type: string
       required: [caption, hashtags]
+
+    UpscaleBody:
+      type: object
+      properties:
+        imageUrl:
+          type: string
+        scale:
+          type: integer
+      required: [imageUrl]
+
+    UpscaleResult:
+      type: object
+      properties:
+        imageUrl:
+          type: string
+        message:
+          type: string
+      required: [imageUrl, message]
 
     RecentActivityResult:
       type: object

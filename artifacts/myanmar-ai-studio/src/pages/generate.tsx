@@ -3,7 +3,7 @@ import { useGenerateImage, useListCharacters, useListFruits, useListCostumes, us
 import { getListCharactersQueryKey, getListFruitsQueryKey, getListCostumesQueryKey, getListScenesQueryKey, getListFestivalsQueryKey, getListGalleryQueryKey, getGetDashboardStatsQueryKey, getGetRecentActivityQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { Wand2, Sparkles, Copy, Download, ChevronDown } from "lucide-react";
+import { Wand2, Sparkles, Copy, Download, ChevronDown, Loader2 } from "lucide-react";
 
 const providers = [
   { id: "fal", label: "fal.ai", labelMm: "FLUX Schnell", badge: "FAST", badgeColor: "text-amber-400 bg-amber-400/10 border-amber-400/20" },
@@ -45,9 +45,30 @@ export default function GeneratePage() {
   const [selectedFestival, setSelectedFestival] = useState("");
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
 
+  const [downloading, setDownloading] = useState(false);
   const generateImage = useGenerateImage();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+
+  const handleDownload = async (url: string) => {
+    setDownloading(true);
+    try {
+      const resp = await fetch(url);
+      const blob = await resp.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = `myanmar-ai-studio-${Date.now()}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+    } catch {
+      toast({ title: "Download failed / ဒေါင်းလုဒ် မအောင်မြင်ပါ", variant: "destructive" });
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const { data: characters } = useListCharacters({ query: { queryKey: getListCharactersQueryKey() } });
   const { data: fruits } = useListFruits({ query: { queryKey: getListFruitsQueryKey() } });
@@ -287,15 +308,24 @@ export default function GeneratePage() {
             className="w-full object-contain max-h-[500px]"
           />
           <div className="p-3 flex gap-2 border-t border-border/40">
-            <a
-              href={generatedImage}
-              download="myanmar-ai-studio.jpg"
+            <button
               data-testid="button-download-image"
-              className="flex-1 flex items-center justify-center gap-2 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/25 py-2.5 rounded-xl text-sm font-medium transition-all"
+              onClick={() => handleDownload(generatedImage!)}
+              disabled={downloading}
+              className="flex-1 flex items-center justify-center gap-2 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/25 py-2.5 rounded-xl text-sm font-medium transition-all disabled:opacity-60"
             >
-              <Download className="w-4 h-4" strokeWidth={1.5} />
-              Download / ဒေါင်းလုဒ်
-            </a>
+              {downloading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Downloading...
+                </>
+              ) : (
+                <>
+                  <Download className="w-4 h-4" strokeWidth={1.5} />
+                  Download / ဒေါင်းလုဒ်
+                </>
+              )}
+            </button>
           </div>
         </div>
       )}

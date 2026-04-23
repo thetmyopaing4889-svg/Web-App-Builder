@@ -297,7 +297,7 @@ export const GenerateVideoBody = zod.object({
   imageUrl: zod.string(),
   motionPrompt: zod.string(),
   provider: zod
-    .enum(["kie", "huggingface", "fal"])
+    .enum(["kie", "magichour", "huggingface", "fal"])
     .default(generateVideoBodyProviderDefault),
   galleryItemId: zod.number().optional(),
 });

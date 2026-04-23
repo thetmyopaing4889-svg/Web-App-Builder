@@ -67,6 +67,7 @@ A personal TikTok content creation tool for a Burmese creator making 3D chibi fr
 
 **Video providers** (`artifacts/api-server/src/routes/videos.ts`):
 1. `kie` — kie.ai Kling 2.6 image-to-video, portrait 9:16, 5-sec clips, async task polling (~2-3 min). Uses KIE_API_KEY.
+2. `magichour` — Magic Hour AI Kling 3.0 image-to-video, 720p, 5-sec clips. 3-step: upload image to signed URL, submit job, poll (~2-4 min). Uses MAGIC_HOUR_API_KEY.
 2. `huggingface` — LTX-Video via HuggingFace inference API (text-to-video, free fallback)
 
 **Auth:** cookie-session with SESSION_SECRET env var, validated against APP_PASSWORD env var.
@@ -84,6 +85,7 @@ A personal TikTok content creation tool for a Burmese creator making 3D chibi fr
 - `HUGGING_FACE_TOKEN` — HuggingFace token for FLUX and LTX-Video
 - `SESSION_SECRET` — cookie session secret
 - `KIE_API_KEY` — kie.ai API key for Kling 2.6 image-to-video (free credits on signup)
+- `MAGIC_HOUR_API_KEY` — Magic Hour AI key for Kling 3.0 image-to-video (400 free credits + 100/day)
 - `AIMLAPI_KEY` — aimlapi.com key (added but credits exhausted on free tier)
 
 ### Known quirks

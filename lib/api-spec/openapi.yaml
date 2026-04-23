@@ -627,7 +627,7 @@ components:
           type: string
         provider:
           type: string
-          enum: [kie, huggingface, fal]
+          enum: [kie, magichour, huggingface, fal]
           default: kie
         galleryItemId:
           type: integer

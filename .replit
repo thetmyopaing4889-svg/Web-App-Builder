@@ -37,3 +37,8 @@ externalPort = 3000
 
 [nix]
 channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+MAGIC_HOUR_API_KEY = "mhk_live_hmMuu20sWIrtvPgvXkvPVKICybcCAR6ddqEycSmuYBDgk7hi1nXRJksOIn8OpChWAssp9m4jekC9kDud"

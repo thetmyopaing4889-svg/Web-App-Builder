@@ -11,6 +11,7 @@ export type GenerateVideoBodyProvider =
 
 export const GenerateVideoBodyProvider = {
   kie: "kie",
+  magichour: "magichour",
   huggingface: "huggingface",
   fal: "fal",
 } as const;

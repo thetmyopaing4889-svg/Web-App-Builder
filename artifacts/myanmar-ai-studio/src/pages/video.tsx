@@ -8,11 +8,22 @@ const providers = [
   {
     id: "kie" as const,
     label: "kie.ai Kling 2.6",
-    labelMm: "အကောင်းဆုံး image-to-video",
+    labelMm: "image-to-video",
     badge: "FREE",
     badgeColor: "text-green-400",
-    desc: "Image-to-video · 9:16 TikTok format · 5 sec clip · ~2-3 min",
+    desc: "Kling 2.6 · Image-to-video · 9:16 · 5 sec · ~2-3 min",
     color: "green",
+    needsImage: true,
+  },
+  {
+    id: "magichour" as const,
+    label: "Magic Hour Kling 3.0",
+    labelMm: "image-to-video (အသစ်)",
+    badge: "FREE",
+    badgeColor: "text-purple-400",
+    desc: "Kling 3.0 · Image-to-video · 720p · 5 sec · ~2-4 min",
+    color: "purple",
+    needsImage: true,
   },
   {
     id: "huggingface" as const,
@@ -20,8 +31,9 @@ const providers = [
     labelMm: "text-to-video",
     badge: "FREE",
     badgeColor: "text-blue-400",
-    desc: "Text-to-video · 3-6 sec · 1-3 min",
+    desc: "LTX-Video · Text-to-video · 3-6 sec · 1-3 min",
     color: "blue",
+    needsImage: false,
   },
 ] as const;
 
@@ -36,7 +48,7 @@ const motionSamples = [
 export default function VideoPage() {
   const [selectedImageUrl, setSelectedImageUrl] = useState("");
   const [motionPrompt, setMotionPrompt] = useState("");
-  const [provider, setProvider] = useState<"kie" | "huggingface">("kie");
+  const [provider, setProvider] = useState<"kie" | "magichour" | "huggingface">("kie");
   const [result, setResult] = useState<{ videoUrl: string; status: string; message: string } | null>(null);
 
   const generateVideo = useGenerateVideo();
@@ -52,7 +64,7 @@ export default function VideoPage() {
       return;
     }
     const imageToUse = selectedImageUrl || gallery?.items[0]?.url || "";
-    if (provider === "kie" && !imageToUse) {
+    if ((provider === "kie" || provider === "magichour") && !imageToUse) {
       toast({ title: "ဓာတ်ပုံ ဦးစွာ ဖန်တီးပါ — Generate page သွားပါ", variant: "destructive" });
       return;
     }
@@ -94,36 +106,43 @@ export default function VideoPage() {
       {/* Provider selector */}
       <div className="space-y-2">
         <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Provider ရွေးချယ်ပါ</label>
-        <div className="grid grid-cols-2 gap-2">
-          {providers.map((p) => (
-            <button
-              key={p.id}
-              data-testid={`video-provider-${p.id}`}
-              onClick={() => setProvider(p.id)}
-              className={`rounded-xl p-3 border text-left transition-all ${
-                provider === p.id
-                  ? p.color === "green"
-                    ? "bg-green-500/10 border-green-500/40"
-                    : "bg-blue-500/10 border-blue-500/40"
-                  : "bg-card/50 border-border hover:border-primary/20"
-              }`}
-            >
-              <div className="flex items-center gap-1.5 mb-1">
-                <Zap className={`w-3 h-3 ${provider === p.id ? (p.color === "green" ? "text-green-400" : "text-blue-400") : "text-muted-foreground/40"}`} strokeWidth={2} />
-                <span className="text-xs font-semibold text-foreground truncate">{p.label}</span>
-                <span className={`text-[9px] font-bold px-1 py-0.5 rounded border ${p.color === "green" ? "text-green-400 border-green-400/30 bg-green-400/10" : "text-blue-400 border-blue-400/30 bg-blue-400/10"}`}>{p.badge}</span>
-              </div>
-              <p className="text-[10px] text-muted-foreground/60 leading-tight">{p.desc}</p>
-            </button>
-          ))}
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {providers.map((p) => {
+            const active = provider === p.id;
+            const colorMap = {
+              green: { bg: "bg-green-500/10", border: "border-green-500/40", text: "text-green-400", badge: "text-green-400 border-green-400/30 bg-green-400/10" },
+              purple: { bg: "bg-purple-500/10", border: "border-purple-500/40", text: "text-purple-400", badge: "text-purple-400 border-purple-400/30 bg-purple-400/10" },
+              blue: { bg: "bg-blue-500/10", border: "border-blue-500/40", text: "text-blue-400", badge: "text-blue-400 border-blue-400/30 bg-blue-400/10" },
+            }[p.color];
+            return (
+              <button
+                key={p.id}
+                data-testid={`video-provider-${p.id}`}
+                onClick={() => setProvider(p.id)}
+                className={`rounded-xl p-3 border text-left transition-all ${
+                  active ? `${colorMap.bg} ${colorMap.border}` : "bg-card/50 border-border hover:border-primary/20"
+                }`}
+              >
+                <div className="flex items-center gap-1.5 mb-1">
+                  <Zap className={`w-3 h-3 flex-shrink-0 ${active ? colorMap.text : "text-muted-foreground/40"}`} strokeWidth={2} />
+                  <span className="text-[11px] font-semibold text-foreground leading-tight">{p.label}</span>
+                  <span className={`text-[9px] font-bold px-1 py-0.5 rounded border flex-shrink-0 ${colorMap.badge}`}>{p.badge}</span>
+                </div>
+                <p className="text-[10px] text-muted-foreground/60 leading-tight">{p.desc}</p>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Source Image (for kie.ai) */}
-      {provider === "kie" && (
+      {/* Source Image (for image-to-video providers) */}
+      {(provider === "kie" || provider === "magichour") && (
         <div className="card-section space-y-2">
           <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            Source Image / ဓာတ်ပုံ ရွေး <span className="text-primary/60 normal-case font-normal">(kie.ai — image-to-video)</span>
+            Source Image / ဓာတ်ပုံ ရွေး{" "}
+            <span className="text-primary/60 normal-case font-normal">
+              ({provider === "kie" ? "kie.ai" : "Magic Hour"} — image-to-video)
+            </span>
           </h3>
           {gallery?.items && gallery.items.length > 0 ? (
             <>
@@ -161,7 +180,7 @@ export default function VideoPage() {
       {/* Motion prompt */}
       <div className="space-y-2">
         <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          {provider === "kie" ? "Motion Prompt / လှုပ်ရှားမှု ဖော်ပြချက်" : "Video Prompt / ဗီဒီယို ဖော်ပြချက်"}
+          {provider === "huggingface" ? "Video Prompt / ဗီဒီယို ဖော်ပြချက်" : "Motion Prompt / လှုပ်ရှားမှု ဖော်ပြချက်"}
         </label>
         <div className="flex flex-wrap gap-1.5">
           {motionSamples.map((s) => (
@@ -183,9 +202,9 @@ export default function VideoPage() {
           data-testid="input-motion-prompt"
           value={motionPrompt}
           onChange={(e) => setMotionPrompt(e.target.value)}
-          placeholder={provider === "kie"
-            ? "Describe the motion... e.g. gently waving and smiling, dancing at Thingyan festival..."
-            : "Describe the video scene... e.g. 3D chibi fruit baby bouncing happily..."}
+          placeholder={provider === "huggingface"
+            ? "Describe the video scene... e.g. 3D chibi fruit baby bouncing happily..."
+            : "Describe the motion... e.g. gently waving and smiling, dancing at Thingyan festival..."}
           rows={3}
           className="w-full bg-card/50 border border-border rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/35 focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition-all resize-none"
         />
@@ -195,13 +214,21 @@ export default function VideoPage() {
       <div className={`rounded-xl p-3 border flex items-start gap-2 ${
         provider === "kie"
           ? "bg-green-500/8 border-green-500/20"
+          : provider === "magichour"
+          ? "bg-purple-500/8 border-purple-500/20"
           : "bg-blue-500/8 border-blue-500/20"
       }`}>
-        <Clock className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${provider === "kie" ? "text-green-400/70" : "text-blue-400/70"}`} strokeWidth={1.5} />
-        <p className={`text-[10px] leading-relaxed ${provider === "kie" ? "text-green-400/80" : "text-blue-400/80"}`}>
+        <Clock className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${
+          provider === "kie" ? "text-green-400/70" : provider === "magichour" ? "text-purple-400/70" : "text-blue-400/70"
+        }`} strokeWidth={1.5} />
+        <p className={`text-[10px] leading-relaxed ${
+          provider === "kie" ? "text-green-400/80" : provider === "magichour" ? "text-purple-400/80" : "text-blue-400/80"
+        }`}>
           {provider === "kie"
-            ? "kie.ai Kling 2.6 — ဓာတ်ပုံကို animate လုပ်ပေးတယ်၊ 9:16 TikTok format၊ 5 sec clip။ Generate ခေါ်ပြီး ~2-3 မိနစ် စောင့်ပါ။"
-            : "HuggingFace LTX-Video — free text-to-video၊ 3-6 sec clip။ Generate ခေါ်ပြီး 1-3 မိနစ် စောင့်ပါ။"}
+            ? "kie.ai Kling 2.6 — ဓာတ်ပုံကို animate လုပ်ပေးတယ်၊ 9:16 TikTok format၊ 5 sec clip။ Generate ပြီး ~2-3 မိနစ် စောင့်ပါ။"
+            : provider === "magichour"
+            ? "Magic Hour Kling 3.0 (အသစ်) — ဓာတ်ပုံကို animate လုပ်ပေးတယ်၊ 720p HD video၊ 5 sec clip။ Generate ပြီး ~2-4 မိနစ် စောင့်ပါ။"
+            : "HuggingFace LTX-Video — free text-to-video၊ 3-6 sec clip။ Generate ပြီး 1-3 မိနစ် စောင့်ပါ။"}
         </p>
       </div>
 

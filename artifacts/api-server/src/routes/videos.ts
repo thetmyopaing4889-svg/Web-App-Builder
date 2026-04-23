@@ -90,6 +90,103 @@ async function generateVideoWithKie(imageUrl: string, prompt: string): Promise<s
   throw new Error("kie.ai video generation timed out");
 }
 
+// Magic Hour AI — Kling 3.0 image-to-video
+async function generateVideoWithMagicHour(imageUrl: string, prompt: string): Promise<string> {
+  const apiKey = process.env.MAGIC_HOUR_API_KEY;
+  if (!apiKey) throw new Error("MAGIC_HOUR_API_KEY not set");
+
+  const authHeaders = {
+    "Authorization": `Bearer ${apiKey}`,
+    "Content-Type": "application/json",
+  };
+
+  // Step 1: Get a pre-signed upload URL from Magic Hour
+  const uploadUrlResp = await fetch("https://api.magichour.ai/v1/files/upload-urls", {
+    method: "POST",
+    headers: authHeaders,
+    body: JSON.stringify({ items: [{ extension: "jpg", type: "image" }] }),
+    signal: AbortSignal.timeout(15000),
+  });
+
+  if (!uploadUrlResp.ok) {
+    const text = await uploadUrlResp.text();
+    throw new Error(`Magic Hour upload-urls error: ${uploadUrlResp.status} ${text}`);
+  }
+
+  const uploadData = await uploadUrlResp.json() as {
+    items: Array<{ upload_url: string; file_path: string; expires_at: string }>;
+  };
+  const { upload_url, file_path } = uploadData.items[0];
+
+  // Step 2: Download source image and upload to Magic Hour's S3
+  const imgResp = await fetch(imageUrl, { signal: AbortSignal.timeout(30000) });
+  if (!imgResp.ok) throw new Error(`Failed to fetch source image: ${imgResp.status}`);
+  const imgBuffer = await imgResp.arrayBuffer();
+
+  const putResp = await fetch(upload_url, {
+    method: "PUT",
+    headers: { "Content-Type": "image/jpeg" },
+    body: imgBuffer,
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!putResp.ok) throw new Error(`Magic Hour S3 upload failed: ${putResp.status}`);
+
+  // Step 3: Submit image-to-video job using the uploaded file_path
+  const submitResp = await fetch("https://api.magichour.ai/v1/image-to-video", {
+    method: "POST",
+    headers: authHeaders,
+    body: JSON.stringify({
+      name: `myanmar-ai-studio-${Date.now()}`,
+      end_seconds: 5,
+      model: "kling-3.0",
+      resolution: "720p",
+      assets: { image_file_path: file_path },
+      style: { prompt },
+    }),
+    signal: AbortSignal.timeout(30000),
+  });
+
+  if (!submitResp.ok) {
+    const text = await submitResp.text();
+    throw new Error(`Magic Hour submit error: ${submitResp.status} ${text}`);
+  }
+
+  const submitted = await submitResp.json() as { id: string; status: string };
+  const jobId = submitted.id;
+  if (!jobId) throw new Error("Magic Hour: no job ID returned");
+
+  // Step 4: Poll for result — up to 5 minutes
+  const deadline = Date.now() + 5 * 60 * 1000;
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 8000));
+
+    const statusResp = await fetch(`https://api.magichour.ai/v1/image-to-video/${jobId}`, {
+      headers: authHeaders,
+      signal: AbortSignal.timeout(15000),
+    });
+
+    if (!statusResp.ok) continue;
+
+    const status = await statusResp.json() as {
+      id: string;
+      status: string;
+      downloads?: Array<{ url: string; expires_at: string }>;
+      error?: { code: string; message: string };
+    };
+
+    if (status.status === "complete" && status.downloads?.[0]?.url) {
+      return status.downloads[0].url;
+    }
+
+    if (status.status === "error") {
+      throw new Error(`Magic Hour job failed: ${status.error?.message ?? "unknown error"}`);
+    }
+    // queued / in_progress — keep polling
+  }
+
+  throw new Error("Magic Hour video generation timed out");
+}
+
 // HuggingFace LTX-Video (text-to-video, free fallback)
 async function generateVideoWithHuggingFace(prompt: string): Promise<string | null> {
   const token = process.env.HUGGING_FACE_TOKEN;
@@ -132,6 +229,8 @@ router.post("/videos/generate", async (req, res): Promise<void> => {
 
     if (provider === "kie") {
       videoUrl = await generateVideoWithKie(imageUrl, motionPrompt);
+    } else if (provider === "magichour") {
+      videoUrl = await generateVideoWithMagicHour(imageUrl, motionPrompt);
     } else if (provider === "huggingface") {
       videoUrl = await generateVideoWithHuggingFace(motionPrompt);
     } else if (provider === "fal") {

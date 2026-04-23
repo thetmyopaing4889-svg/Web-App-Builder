@@ -6,9 +6,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Wand2, Sparkles, Copy, Download, ChevronDown, Loader2 } from "lucide-react";
 
 const providers = [
-  { id: "fal", label: "fal.ai", labelMm: "FLUX Schnell", badge: "FAST", badgeColor: "text-amber-400 bg-amber-400/10 border-amber-400/20" },
-  { id: "pollinations", label: "Pollinations", labelMm: "အခမဲ့ မြန်", badge: "FREE", badgeColor: "text-green-400 bg-green-400/10 border-green-400/20" },
-  { id: "huggingface", label: "HuggingFace", labelMm: "FLUX HF", badge: "FREE", badgeColor: "text-green-400 bg-green-400/10 border-green-400/20" },
+  { id: "pollinations", label: "Pollinations", labelMm: "FLUX · အမြဲ FREE", badge: "FREE", badgeColor: "text-green-400 bg-green-400/10 border-green-400/20" },
+  { id: "huggingface", label: "HuggingFace", labelMm: "FLUX Schnell", badge: "FREE", badgeColor: "text-green-400 bg-green-400/10 border-green-400/20" },
   { id: "gemini", label: "Gemini", labelMm: "Google AI", badge: "FREE", badgeColor: "text-blue-400 bg-blue-400/10 border-blue-400/20" },
 ] as const;
 
@@ -36,7 +35,7 @@ const SelectInput = ({ label, value, onChange, testid, children }: {
 
 export default function GeneratePage() {
   const [prompt, setPrompt] = useState("");
-  const [provider, setProvider] = useState<"pollinations" | "huggingface" | "gemini" | "fal">("pollinations");
+  const [provider, setProvider] = useState<"pollinations" | "huggingface" | "gemini">("pollinations");
   const [aspectRatio, setAspectRatio] = useState<"9:16" | "1:1" | "16:9">("9:16");
   const [characterId, setCharacterId] = useState<number | undefined>();
   const [selectedFruit, setSelectedFruit] = useState("");

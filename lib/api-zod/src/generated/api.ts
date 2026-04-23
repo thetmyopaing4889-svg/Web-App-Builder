@@ -51,7 +51,7 @@ export const generateImageBodyAspectRatioDefault = `1:1`;
 export const GenerateImageBody = zod.object({
   prompt: zod.string(),
   provider: zod
-    .enum(["pollinations", "huggingface", "gemini"])
+    .enum(["pollinations", "huggingface", "gemini", "fal"])
     .default(generateImageBodyProviderDefault),
   characterId: zod.number().optional(),
   width: zod.number().default(generateImageBodyWidthDefault),

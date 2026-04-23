@@ -6,7 +6,8 @@ import { useToast } from "@/hooks/use-toast";
 
 const providers = [
   { id: "pollinations", label: "Pollinations", labelMm: "အခမဲ့ (မြန်)", badge: "FREE" },
-  { id: "huggingface", label: "HuggingFace", labelMm: "FLUX Schnell", badge: "FREE" },
+  { id: "fal", label: "fal.ai", labelMm: "FLUX Schnell", badge: "FAST" },
+  { id: "huggingface", label: "HuggingFace", labelMm: "FLUX Schnell HF", badge: "FREE" },
   { id: "gemini", label: "Gemini", labelMm: "Google AI", badge: "FREE" },
 ] as const;
 
@@ -18,7 +19,7 @@ const aspectRatios = [
 
 export default function GeneratePage() {
   const [prompt, setPrompt] = useState("");
-  const [provider, setProvider] = useState<"pollinations" | "huggingface" | "gemini">("pollinations");
+  const [provider, setProvider] = useState<"pollinations" | "huggingface" | "gemini" | "fal">("fal");
   const [aspectRatio, setAspectRatio] = useState<"9:16" | "1:1" | "16:9">("9:16");
   const [characterId, setCharacterId] = useState<number | undefined>();
   const [selectedFruit, setSelectedFruit] = useState("");

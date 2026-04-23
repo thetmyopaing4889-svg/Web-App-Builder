@@ -37,6 +37,7 @@ export const GenerateImageBodyProvider = {
   pollinations: "pollinations",
   huggingface: "huggingface",
   gemini: "gemini",
+  fal: "fal",
 } as const;
 
 export type GenerateImageBodyAspectRatio =

@@ -4,13 +4,14 @@ import { getListGalleryQueryKey } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
 
 const providers = [
+  { id: "fal", label: "fal.ai Kling Video", badge: "FAST" },
   { id: "huggingface", label: "HuggingFace LTX-Video", badge: "FREE" },
 ] as const;
 
 export default function VideoPage() {
   const [selectedImageUrl, setSelectedImageUrl] = useState("");
   const [motionPrompt, setMotionPrompt] = useState("");
-  const [provider] = useState<"huggingface">("huggingface");
+  const [provider, setProvider] = useState<"fal" | "huggingface">("fal");
   const [result, setResult] = useState<{ videoUrl: string; status: string; message: string } | null>(null);
 
   const generateVideo = useGenerateVideo();
@@ -55,9 +56,33 @@ export default function VideoPage() {
         <p className="text-muted-foreground text-sm font-myanmar">ဗီဒီယို ဖန်တီးရန်</p>
       </div>
 
-      <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
-        <p className="text-amber-400 text-xs">
-          Image-to-video uses HuggingFace LTX-Video (free, may take 1-3 minutes). The model generates short 3-6 second clips.
+      {/* Provider */}
+      <div>
+        <label className="text-sm text-muted-foreground mb-2 block">Provider</label>
+        <div className="flex gap-2 flex-wrap">
+          {providers.map((p) => (
+            <button
+              key={p.id}
+              data-testid={`video-provider-${p.id}`}
+              onClick={() => setProvider(p.id)}
+              className={`px-3 py-2 rounded-lg border text-sm transition-all ${
+                provider === p.id
+                  ? "bg-primary/20 border-primary/50 text-primary"
+                  : "bg-card border-border text-muted-foreground hover:border-primary/30"
+              }`}
+            >
+              <span className="font-medium">{p.label}</span>
+              <span className={`ml-1 text-xs ${p.badge === "FAST" ? "text-green-400" : "text-blue-400"}`}>{p.badge}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={`rounded-xl p-3 ${provider === "fal" ? "bg-green-500/10 border border-green-500/30" : "bg-amber-500/10 border border-amber-500/30"}`}>
+        <p className={`text-xs ${provider === "fal" ? "text-green-400" : "text-amber-400"}`}>
+          {provider === "fal"
+            ? "fal.ai Kling Video — image-to-video, 5 sec clip, 9:16 portrait (TikTok ready). Takes ~2-3 minutes."
+            : "HuggingFace LTX-Video — free, may take 1-3 minutes. Generates short 3-6 second clips."}
         </p>
       </div>
 

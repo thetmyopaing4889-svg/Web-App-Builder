@@ -94,6 +94,43 @@ export async function generateWithGemini(prompt: string): Promise<GeneratedImage
   return { url: dataUrl, provider: "gemini" };
 }
 
+// fal.ai — FLUX.1-schnell via REST
+export async function generateWithFal(prompt: string, width = 1024, height = 1024): Promise<GeneratedImage> {
+  const apiKey = process.env.FAL_API_KEY;
+  if (!apiKey) throw new Error("FAL_API_KEY not set");
+
+  const imageSize = width === 576 && height === 1024 ? "portrait_4_3"
+    : width === 1024 && height === 576 ? "landscape_4_3"
+    : "square_hd";
+
+  const response = await fetch("https://fal.run/fal-ai/flux/schnell", {
+    method: "POST",
+    headers: {
+      "Authorization": `Key ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      prompt,
+      image_size: imageSize,
+      num_inference_steps: 4,
+      num_images: 1,
+      enable_safety_checker: false,
+    }),
+    signal: AbortSignal.timeout(120000),
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`fal.ai error: ${response.status} ${text}`);
+  }
+
+  const data = await response.json() as { images?: Array<{ url: string }> };
+  const imageUrl = data?.images?.[0]?.url;
+  if (!imageUrl) throw new Error("No image in fal.ai response");
+
+  return { url: imageUrl, provider: "fal" };
+}
+
 export function getDimensions(aspectRatio: string, base = 1024): { width: number; height: number } {
   if (aspectRatio === "9:16") return { width: 576, height: 1024 };
   if (aspectRatio === "16:9") return { width: 1024, height: 576 };

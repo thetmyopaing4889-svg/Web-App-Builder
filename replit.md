@@ -61,8 +61,13 @@ A personal TikTok content creation tool for a Burmese creator making 3D chibi fr
 
 **Image providers** (`artifacts/api-server/src/lib/imageGen.ts`):
 1. `pollinations` — URL-based, no API key needed, fastest
-2. `huggingface` — FLUX.1-schnell, returns base64, stored as data URL
-3. `gemini` — Gemini 2.0 flash preview image generation
+2. `fal` — fal.ai FLUX.1-schnell via REST API (FAL_API_KEY), fastest quality
+3. `huggingface` — FLUX.1-schnell, returns base64, stored as data URL
+4. `gemini` — Gemini 2.0 flash preview image generation
+
+**Video providers** (`artifacts/api-server/src/routes/videos.ts`):
+1. `fal` — fal.ai Kling Video v1.6 image-to-video, 5-sec 9:16 clips, uses queue polling (~2-3 min)
+2. `huggingface` — LTX-Video via HuggingFace inference API
 
 **Auth:** cookie-session with SESSION_SECRET env var, validated against APP_PASSWORD env var.
 

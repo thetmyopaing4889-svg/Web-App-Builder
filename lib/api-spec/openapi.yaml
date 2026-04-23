@@ -440,7 +440,7 @@ components:
           type: string
         provider:
           type: string
-          enum: [pollinations, huggingface, gemini]
+          enum: [pollinations, huggingface, gemini, fal]
           default: pollinations
         characterId:
           type: integer

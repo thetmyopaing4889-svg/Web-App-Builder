@@ -9,6 +9,7 @@ import {
   generateWithPollinations,
   generateWithHuggingFace,
   generateWithGemini,
+  generateWithFal,
   getDimensions,
 } from "../lib/imageGen";
 
@@ -40,6 +41,8 @@ router.post("/images/generate", async (req, res): Promise<void> => {
       result = await generateWithHuggingFace(fullPrompt, dims.width, dims.height);
     } else if (provider === "gemini") {
       result = await generateWithGemini(fullPrompt);
+    } else if (provider === "fal") {
+      result = await generateWithFal(fullPrompt, dims.width, dims.height);
     } else {
       result = await generateWithPollinations(fullPrompt, dims.width, dims.height);
     }

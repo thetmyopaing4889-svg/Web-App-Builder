@@ -3,20 +3,35 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Myanmar AI Content Studio API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: images
+    description: Image generation
+  - name: gallery
+    description: Gallery management
+  - name: characters
+    description: Character library
+  - name: tts
+    description: Text-to-speech
+  - name: templates
+    description: Cultural prompt templates
+  - name: videos
+    description: Video generation
+  - name: stats
+    description: Dashboard stats
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +39,354 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResult"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResult"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResult"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current auth status
+      responses:
+        "200":
+          description: Auth status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthStatus"
+
+  /images/generate:
+    post:
+      operationId: generateImage
+      tags: [images]
+      summary: Generate an image using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateImageBody"
+      responses:
+        "200":
+          description: Generated image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateImageResult"
+        "500":
+          description: Generation failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResult"
+
+  /gallery:
+    get:
+      operationId: listGallery
+      tags: [gallery]
+      summary: List gallery items
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [image, video, all]
+            default: all
+        - name: characterId
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Gallery items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GalleryListResult"
+
+  /gallery/{id}:
+    delete:
+      operationId: deleteGalleryItem
+      tags: [gallery]
+      summary: Delete a gallery item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResult"
+
+  /gallery/stats:
+    get:
+      operationId: getGalleryStats
+      tags: [gallery]
+      summary: Get gallery statistics
+      responses:
+        "200":
+          description: Gallery stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GalleryStats"
+
+  /characters:
+    get:
+      operationId: listCharacters
+      tags: [characters]
+      summary: List all characters
+      responses:
+        "200":
+          description: Characters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CharacterListResult"
+    post:
+      operationId: createCharacter
+      tags: [characters]
+      summary: Create a new character
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCharacterBody"
+      responses:
+        "201":
+          description: Created character
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+
+  /characters/{id}:
+    get:
+      operationId: getCharacter
+      tags: [characters]
+      summary: Get a character by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Character
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+    put:
+      operationId: updateCharacter
+      tags: [characters]
+      summary: Update a character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCharacterBody"
+      responses:
+        "200":
+          description: Updated character
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+    delete:
+      operationId: deleteCharacter
+      tags: [characters]
+      summary: Delete a character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResult"
+
+  /tts/generate:
+    post:
+      operationId: generateTts
+      tags: [tts]
+      summary: Generate Burmese TTS audio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateTtsBody"
+      responses:
+        "200":
+          description: Audio file URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateTtsResult"
+
+  /templates/fruits:
+    get:
+      operationId: listFruits
+      tags: [templates]
+      summary: List Myanmar fruit types for characters
+      responses:
+        "200":
+          description: Fruit types
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TemplateListResult"
+
+  /templates/costumes:
+    get:
+      operationId: listCostumes
+      tags: [templates]
+      summary: List Myanmar traditional costumes
+      responses:
+        "200":
+          description: Costumes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TemplateListResult"
+
+  /templates/scenes:
+    get:
+      operationId: listScenes
+      tags: [templates]
+      summary: List Myanmar cultural scenes
+      responses:
+        "200":
+          description: Scenes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TemplateListResult"
+
+  /templates/festivals:
+    get:
+      operationId: listFestivals
+      tags: [templates]
+      summary: List Myanmar festivals
+      responses:
+        "200":
+          description: Festivals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TemplateListResult"
+
+  /videos/generate:
+    post:
+      operationId: generateVideo
+      tags: [videos]
+      summary: Generate a video from an image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateVideoBody"
+      responses:
+        "200":
+          description: Video generation started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateVideoResult"
+
+  /stats/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [stats]
+      summary: Get dashboard overview statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /stats/recent:
+    get:
+      operationId: getRecentActivity
+      tags: [stats]
+      summary: Get recent generation activity
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecentActivityResult"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +394,298 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    LoginBody:
+      type: object
+      properties:
+        password:
+          type: string
+      required: [password]
+
+    LoginResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success, message]
+
+    AuthStatus:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+      required: [authenticated]
+
+    ErrorResult:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    MessageResult:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    GenerateImageBody:
+      type: object
+      properties:
+        prompt:
+          type: string
+        provider:
+          type: string
+          enum: [pollinations, huggingface, gemini]
+          default: pollinations
+        characterId:
+          type: integer
+        width:
+          type: integer
+          default: 1024
+        height:
+          type: integer
+          default: 1024
+        aspectRatio:
+          type: string
+          enum: ["9:16", "1:1", "16:9"]
+          default: "1:1"
+      required: [prompt]
+
+    GenerateImageResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        imageUrl:
+          type: string
+        prompt:
+          type: string
+        provider:
+          type: string
+        createdAt:
+          type: string
+      required: [id, imageUrl, prompt, provider, createdAt]
+
+    GalleryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [image, video]
+        url:
+          type: string
+        prompt:
+          type: string
+        provider:
+          type: string
+        characterId:
+          type: integer
+        characterName:
+          type: string
+        createdAt:
+          type: string
+      required: [id, type, url, prompt, provider, createdAt]
+
+    GalleryListResult:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GalleryItem"
+        total:
+          type: integer
+      required: [items, total]
+
+    GalleryStats:
+      type: object
+      properties:
+        totalImages:
+          type: integer
+        totalVideos:
+          type: integer
+        totalCharacters:
+          type: integer
+        todayGenerations:
+          type: integer
+      required: [totalImages, totalVideos, totalCharacters, todayGenerations]
+
+    Character:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        nameMm:
+          type: string
+        fruit:
+          type: string
+        costume:
+          type: string
+        personality:
+          type: string
+        referenceImageUrl:
+          type: string
+        promptDescription:
+          type: string
+        createdAt:
+          type: string
+      required: [id, name, fruit, costume, personality, promptDescription, createdAt]
+
+    CreateCharacterBody:
+      type: object
+      properties:
+        name:
+          type: string
+        nameMm:
+          type: string
+        fruit:
+          type: string
+        costume:
+          type: string
+        personality:
+          type: string
+        referenceImageUrl:
+          type: string
+        promptDescription:
+          type: string
+      required: [name, fruit, costume, personality, promptDescription]
+
+    CharacterListResult:
+      type: object
+      properties:
+        characters:
+          type: array
+          items:
+            $ref: "#/components/schemas/Character"
+      required: [characters]
+
+    GenerateTtsBody:
+      type: object
+      properties:
+        text:
+          type: string
+        voice:
+          type: string
+          enum: [female, male]
+          default: female
+        rate:
+          type: string
+          default: "+0%"
+        pitch:
+          type: string
+          default: "+0Hz"
+      required: [text]
+
+    GenerateTtsResult:
+      type: object
+      properties:
+        audioUrl:
+          type: string
+        duration:
+          type: number
+      required: [audioUrl]
+
+    TemplateItem:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        nameMm:
+          type: string
+        promptText:
+          type: string
+      required: [id, name, nameMm, promptText]
+
+    TemplateListResult:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TemplateItem"
+      required: [items]
+
+    GenerateVideoBody:
+      type: object
+      properties:
+        imageUrl:
+          type: string
+        motionPrompt:
+          type: string
+        provider:
+          type: string
+          enum: [huggingface, fal, replicate]
+          default: huggingface
+        galleryItemId:
+          type: integer
+      required: [imageUrl, motionPrompt]
+
+    GenerateVideoResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        videoUrl:
+          type: string
+        status:
+          type: string
+          enum: [pending, processing, done, failed]
+        message:
+          type: string
+      required: [id, status, message]
+
+    DashboardStats:
+      type: object
+      properties:
+        totalImages:
+          type: integer
+        totalVideos:
+          type: integer
+        totalCharacters:
+          type: integer
+        todayGenerations:
+          type: integer
+        topCharacter:
+          type: string
+        storageUsedMb:
+          type: number
+      required: [totalImages, totalVideos, totalCharacters, todayGenerations]
+
+    RecentActivity:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        url:
+          type: string
+        prompt:
+          type: string
+        provider:
+          type: string
+        characterName:
+          type: string
+        createdAt:
+          type: string
+      required: [id, type, url, prompt, provider, createdAt]
+
+    RecentActivityResult:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecentActivity"
+      required: [items]

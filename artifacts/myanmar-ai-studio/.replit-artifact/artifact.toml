@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Myanmar AI Content Studio"
+version = "1.0.0"
+id = "artifacts/myanmar-ai-studio"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21891
+
+[services.development]
+run = "pnpm --filter @workspace/myanmar-ai-studio run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/myanmar-ai-studio", "run", "build" ]
+publicDir = "artifacts/myanmar-ai-studio/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21891"
+BASE_PATH = "/"

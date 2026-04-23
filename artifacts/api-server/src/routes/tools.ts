@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { db, galleryTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { getGeminiKeys } from "../lib/geminiKeys";
+import { fetchHFWithRotation } from "../lib/hfKeys";
 
 const router: IRouter = Router();
 
@@ -15,38 +16,20 @@ router.post("/tools/bg-remove", async (req, res): Promise<void> => {
     return;
   }
 
-  const token = process.env.HUGGING_FACE_TOKEN;
-  if (!token) {
-    res.status(500).json({ error: "HUGGING_FACE_TOKEN not set" });
-    return;
-  }
-
   try {
     // Download source image
     const imgResp = await fetch(imageUrl, { signal: AbortSignal.timeout(30000) });
     if (!imgResp.ok) throw new Error(`Failed to fetch image: ${imgResp.status}`);
     const imgBuffer = await imgResp.arrayBuffer();
 
-    // Send to RMBG-2.0
-    const hfResp = await fetch(
+    // Send to RMBG-2.0 — rotates through all HF tokens automatically
+    const resultBuffer = await fetchHFWithRotation(
       "https://api-inference.huggingface.co/models/briaai/RMBG-2.0",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/octet-stream",
-        },
-        body: imgBuffer,
-        signal: AbortSignal.timeout(120000),
-      }
+      imgBuffer,
+      "application/octet-stream",
+      120000
     );
 
-    if (!hfResp.ok) {
-      const errText = await hfResp.text();
-      throw new Error(`RMBG-2.0 error: ${hfResp.status} ${errText.slice(0, 200)}`);
-    }
-
-    const resultBuffer = await hfResp.arrayBuffer();
     const base64 = Buffer.from(resultBuffer).toString("base64");
     const dataUrl = `data:image/png;base64,${base64}`;
 
@@ -221,41 +204,22 @@ router.post("/tools/upscale", async (req, res): Promise<void> => {
     return;
   }
 
-  const hfToken = process.env.HUGGING_FACE_TOKEN;
-  if (!hfToken) {
-    res.status(500).json({ error: "HUGGING_FACE_TOKEN not set" });
-    return;
-  }
-
   try {
     // Download the source image
     const imgResp = await fetch(imageUrl, { signal: AbortSignal.timeout(20000) });
     if (!imgResp.ok) throw new Error(`Failed to fetch image: ${imgResp.status}`);
     const imgBuffer = await imgResp.arrayBuffer();
 
-    // Try Real-ESRGAN on HuggingFace
-    const hfResp = await fetch(
+    // Try Real-ESRGAN — rotates through all HF tokens automatically
+    const resultBuffer = await fetchHFWithRotation(
       "https://api-inference.huggingface.co/models/ai-forever/Real-ESRGAN",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${hfToken}`,
-          "Content-Type": "application/octet-stream",
-        },
-        body: imgBuffer,
-        signal: AbortSignal.timeout(90000),
-      }
+      imgBuffer,
+      "application/octet-stream",
+      90000
     );
 
-    if (!hfResp.ok) {
-      const errText = await hfResp.text();
-      throw new Error(`HuggingFace error: ${hfResp.status} ${errText.slice(0, 200)}`);
-    }
-
-    const resultBuffer = await hfResp.arrayBuffer();
-    const contentType = hfResp.headers.get("content-type") ?? "image/png";
     const base64 = Buffer.from(resultBuffer).toString("base64");
-    const dataUrl = `data:${contentType};base64,${base64}`;
+    const dataUrl = `data:image/png;base64,${base64}`;
 
     res.json({ imageUrl: dataUrl, message: "Image upscaled 4x successfully" });
   } catch (err) {

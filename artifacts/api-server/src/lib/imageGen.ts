@@ -1,5 +1,6 @@
 import { logger } from "./logger";
 import { fetchGeminiWithRotation } from "./geminiKeys";
+import { fetchHFJsonWithRotation } from "./hfKeys";
 
 export interface GeneratedImage {
   url: string;
@@ -23,34 +24,17 @@ export async function generateWithPollinations(prompt: string, width = 1024, hei
   return { url, provider: "pollinations" };
 }
 
-// Hugging Face Inference API
+// Hugging Face Inference API — with multi-token rotation
 export async function generateWithHuggingFace(prompt: string, width = 1024, height = 1024): Promise<GeneratedImage> {
-  const token = process.env.HUGGING_FACE_TOKEN;
-  if (!token) throw new Error("HUGGING_FACE_TOKEN not set");
-
   const model = "black-forest-labs/FLUX.1-schnell";
-  const response = await fetch(`https://api-inference.huggingface.co/models/${model}`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      inputs: prompt,
-      parameters: { width, height, num_inference_steps: 4 },
-    }),
-    signal: AbortSignal.timeout(120000),
-  });
+  const blob = await fetchHFJsonWithRotation(
+    `https://api-inference.huggingface.co/models/${model}`,
+    { inputs: prompt, parameters: { width, height, num_inference_steps: 4 } },
+    120000
+  );
 
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`HuggingFace error: ${response.status} ${text}`);
-  }
-
-  const blob = await response.arrayBuffer();
   const base64 = Buffer.from(blob).toString("base64");
   const dataUrl = `data:image/jpeg;base64,${base64}`;
-
   return { url: dataUrl, provider: "huggingface" };
 }
 

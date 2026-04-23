@@ -36,7 +36,7 @@ const SelectInput = ({ label, value, onChange, testid, children }: {
 
 export default function GeneratePage() {
   const [prompt, setPrompt] = useState("");
-  const [provider, setProvider] = useState<"pollinations" | "huggingface" | "gemini" | "fal">("fal");
+  const [provider, setProvider] = useState<"pollinations" | "huggingface" | "gemini" | "fal">("pollinations");
   const [aspectRatio, setAspectRatio] = useState<"9:16" | "1:1" | "16:9">("9:16");
   const [characterId, setCharacterId] = useState<number | undefined>();
   const [selectedFruit, setSelectedFruit] = useState("");
@@ -53,7 +53,10 @@ export default function GeneratePage() {
   const handleDownload = async (url: string) => {
     setDownloading(true);
     try {
-      const resp = await fetch(url);
+      // Use server-side proxy to bypass CORS restrictions on external image URLs
+      const proxyUrl = `/api/proxy/download?url=${encodeURIComponent(url)}`;
+      const resp = await fetch(proxyUrl);
+      if (!resp.ok) throw new Error(`Server error: ${resp.status}`);
       const blob = await resp.blob();
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");

@@ -8,6 +8,7 @@ import ttsRouter from "./tts";
 import templatesRouter from "./templates";
 import videosRouter from "./videos";
 import statsRouter from "./stats";
+import proxyRouter from "./proxy";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(ttsRouter);
 router.use(templatesRouter);
 router.use(videosRouter);
 router.use(statsRouter);
+router.use(proxyRouter);
 
 export default router;

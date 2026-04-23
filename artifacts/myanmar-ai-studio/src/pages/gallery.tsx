@@ -8,7 +8,10 @@ import { Download, Trash2, Images } from "lucide-react";
 type FilterType = "all" | "image" | "video";
 
 async function downloadFile(url: string, filename: string) {
-  const resp = await fetch(url);
+  // Route through server proxy to bypass browser CORS on external URLs
+  const proxyUrl = `/api/proxy/download?url=${encodeURIComponent(url)}`;
+  const resp = await fetch(proxyUrl);
+  if (!resp.ok) throw new Error(`Server error: ${resp.status}`);
   const blob = await resp.blob();
   const ext = blob.type.includes("video") ? "mp4" : "jpg";
   const blobUrl = URL.createObjectURL(blob);

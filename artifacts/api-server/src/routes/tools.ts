@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db, galleryTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import { getGeminiKeys } from "../lib/geminiKeys";
 
 const router: IRouter = Router();
 
@@ -72,32 +73,38 @@ function parseCaptionJson(rawText: string): { caption: string; hashtags: string 
 }
 
 async function callGeminiCaption(
-  geminiKey: string,
   parts: Array<Record<string, unknown>>,
   model = "gemini-2.0-flash-lite"
 ): Promise<{ caption: string; hashtags: string } | null> {
-  try {
-    const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: { temperature: 0.9, maxOutputTokens: 400 },
-        }),
-        signal: AbortSignal.timeout(25000),
-      }
-    );
-    if (!resp.ok) return null;
-    const data = await resp.json() as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-    return parseCaptionJson(rawText);
-  } catch {
-    return null;
+  const keys = getGeminiKeys();
+  if (keys.length === 0) return null;
+
+  for (const geminiKey of keys) {
+    try {
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { temperature: 0.9, maxOutputTokens: 400 },
+          }),
+          signal: AbortSignal.timeout(25000),
+        }
+      );
+      if (!resp.ok) continue; // quota / error → try next key
+      const data = await resp.json() as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+      const parsed = parseCaptionJson(rawText);
+      if (parsed) return parsed;
+    } catch {
+      continue;
+    }
   }
+  return null;
 }
 
 async function callPollinationsCaption(promptContent: string): Promise<{ caption: string; hashtags: string } | null> {
@@ -137,12 +144,6 @@ router.post("/tools/caption", async (req, res): Promise<void> => {
     return;
   }
 
-  const geminiKey = process.env.GEMINI_API_KEY;
-  if (!geminiKey) {
-    res.status(500).json({ error: "GEMINI_API_KEY not set" });
-    return;
-  }
-
   const basePromptText = `You are a Burmese TikTok content creator making 3D chibi fruit baby character content with Myanmar cultural elements.
 
 Generate:
@@ -155,7 +156,7 @@ Return ONLY valid JSON:
   try {
     let result: { caption: string; hashtags: string } | null = null;
 
-    // Try vision first if image URL is provided
+    // Try vision first if image URL is provided — rotates through all Gemini keys automatically
     if (imageUrl) {
       try {
         const imgResp = await fetch(imageUrl, { signal: AbortSignal.timeout(15000) });
@@ -170,8 +171,8 @@ Return ONLY valid JSON:
           ];
 
           // Try flash-lite first (lower quota usage), then fall back to flash
-          result = await callGeminiCaption(geminiKey, visionParts, "gemini-2.0-flash-lite")
-            ?? await callGeminiCaption(geminiKey, visionParts, "gemini-2.0-flash");
+          result = await callGeminiCaption(visionParts, "gemini-2.0-flash-lite")
+            ?? await callGeminiCaption(visionParts, "gemini-2.0-flash");
         }
       } catch {
         // Vision failed — will fall through to text-only
@@ -184,8 +185,8 @@ Return ONLY valid JSON:
       const textParts = [
         { text: `${basePromptText}\n\nCharacter description: "${description}"` },
       ];
-      result = await callGeminiCaption(geminiKey, textParts, "gemini-2.0-flash-lite")
-        ?? await callGeminiCaption(geminiKey, textParts, "gemini-2.0-flash");
+      result = await callGeminiCaption(textParts, "gemini-2.0-flash-lite")
+        ?? await callGeminiCaption(textParts, "gemini-2.0-flash");
     }
 
     // Final fallback: Pollinations free text API (no quota limit)

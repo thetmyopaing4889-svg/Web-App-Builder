@@ -1,4 +1,5 @@
 import { logger } from "./logger";
+import { fetchGeminiWithRotation } from "./geminiKeys";
 
 export interface GeneratedImage {
   url: string;
@@ -53,30 +54,18 @@ export async function generateWithHuggingFace(prompt: string, width = 1024, heig
   return { url: dataUrl, provider: "huggingface" };
 }
 
-// Google Gemini image generation
+// Google Gemini image generation — with multi-key rotation
 export async function generateWithGemini(prompt: string): Promise<GeneratedImage> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error("GEMINI_API_KEY not set");
-
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-preview-image-generation:generateContent?key=${apiKey}`,
+  const result = await fetchGeminiWithRotation(
+    (key) => `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-preview-image-generation:generateContent?key=${key}`,
     {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseModalities: ["TEXT", "IMAGE"] },
-      }),
-      signal: AbortSignal.timeout(60000),
-    }
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseModalities: ["TEXT", "IMAGE"] },
+    },
+    60000
   );
 
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`Gemini error: ${response.status} ${text}`);
-  }
-
-  const data = await response.json() as {
+  const data = result.data as {
     candidates?: Array<{
       content?: {
         parts?: Array<{ inlineData?: { mimeType?: string; data?: string } }>;

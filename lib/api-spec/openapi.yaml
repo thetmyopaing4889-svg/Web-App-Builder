@@ -487,8 +487,10 @@ components:
           type: string
         characterId:
           type: integer
+          nullable: true
         characterName:
           type: string
+          nullable: true
         createdAt:
           type: string
       required: [id, type, url, prompt, provider, createdAt]
@@ -677,6 +679,7 @@ components:
           type: string
         characterName:
           type: string
+          nullable: true
         createdAt:
           type: string
       required: [id, type, url, prompt, provider, createdAt]

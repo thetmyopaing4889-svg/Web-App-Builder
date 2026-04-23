@@ -12,6 +12,6 @@ export interface RecentActivity {
   url: string;
   prompt: string;
   provider: string;
-  characterName?: string;
+  characterName?: string | null;
   createdAt: string;
 }

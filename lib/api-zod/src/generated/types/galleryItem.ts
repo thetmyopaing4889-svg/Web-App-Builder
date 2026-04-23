@@ -13,7 +13,7 @@ export interface GalleryItem {
   url: string;
   prompt: string;
   provider: string;
-  characterId?: number;
-  characterName?: string;
+  characterId?: number | null;
+  characterName?: string | null;
   createdAt: string;
 }

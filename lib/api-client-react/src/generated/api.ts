@@ -18,11 +18,16 @@ import type {
 
 import type {
   AuthStatus,
+  BgRemoveBody,
+  BgRemoveResult,
+  CaptionBody,
+  CaptionResult,
   Character,
   CharacterListResult,
   CreateCharacterBody,
   DashboardStats,
   ErrorResult,
+  FavoriteResult,
   GalleryListResult,
   GalleryStats,
   GenerateImageBody,
@@ -1108,6 +1113,262 @@ export const useDeleteCharacter = <
   TContext
 > => {
   return useMutation(getDeleteCharacterMutationOptions(options));
+};
+
+/**
+ * @summary Toggle gallery item favorite
+ */
+export const getToggleFavoriteUrl = (id: number) => {
+  return `/api/gallery/${id}/favorite`;
+};
+
+export const toggleFavorite = async (
+  id: number,
+  options?: RequestInit,
+): Promise<FavoriteResult> => {
+  return customFetch<FavoriteResult>(getToggleFavoriteUrl(id), {
+    ...options,
+    method: "PATCH",
+  });
+};
+
+export const getToggleFavoriteMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof toggleFavorite>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof toggleFavorite>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["toggleFavorite"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof toggleFavorite>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return toggleFavorite(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ToggleFavoriteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof toggleFavorite>>
+>;
+
+export type ToggleFavoriteMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Toggle gallery item favorite
+ */
+export const useToggleFavorite = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof toggleFavorite>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof toggleFavorite>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getToggleFavoriteMutationOptions(options));
+};
+
+/**
+ * @summary Remove background from an image
+ */
+export const getRemoveBackgroundUrl = () => {
+  return `/api/tools/bg-remove`;
+};
+
+export const removeBackground = async (
+  bgRemoveBody: BgRemoveBody,
+  options?: RequestInit,
+): Promise<BgRemoveResult> => {
+  return customFetch<BgRemoveResult>(getRemoveBackgroundUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(bgRemoveBody),
+  });
+};
+
+export const getRemoveBackgroundMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeBackground>>,
+    TError,
+    { data: BodyType<BgRemoveBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeBackground>>,
+  TError,
+  { data: BodyType<BgRemoveBody> },
+  TContext
+> => {
+  const mutationKey = ["removeBackground"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeBackground>>,
+    { data: BodyType<BgRemoveBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return removeBackground(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveBackgroundMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeBackground>>
+>;
+export type RemoveBackgroundMutationBody = BodyType<BgRemoveBody>;
+export type RemoveBackgroundMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Remove background from an image
+ */
+export const useRemoveBackground = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeBackground>>,
+    TError,
+    { data: BodyType<BgRemoveBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof removeBackground>>,
+  TError,
+  { data: BodyType<BgRemoveBody> },
+  TContext
+> => {
+  return useMutation(getRemoveBackgroundMutationOptions(options));
+};
+
+/**
+ * @summary Generate Burmese TikTok caption and hashtags using AI
+ */
+export const getGenerateCaptionUrl = () => {
+  return `/api/tools/caption`;
+};
+
+export const generateCaption = async (
+  captionBody: CaptionBody,
+  options?: RequestInit,
+): Promise<CaptionResult> => {
+  return customFetch<CaptionResult>(getGenerateCaptionUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(captionBody),
+  });
+};
+
+export const getGenerateCaptionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateCaption>>,
+    TError,
+    { data: BodyType<CaptionBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateCaption>>,
+  TError,
+  { data: BodyType<CaptionBody> },
+  TContext
+> => {
+  const mutationKey = ["generateCaption"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateCaption>>,
+    { data: BodyType<CaptionBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return generateCaption(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GenerateCaptionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateCaption>>
+>;
+export type GenerateCaptionMutationBody = BodyType<CaptionBody>;
+export type GenerateCaptionMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Generate Burmese TikTok caption and hashtags using AI
+ */
+export const useGenerateCaption = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateCaption>>,
+    TError,
+    { data: BodyType<CaptionBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof generateCaption>>,
+  TError,
+  { data: BodyType<CaptionBody> },
+  TContext
+> => {
+  return useMutation(getGenerateCaptionMutationOptions(options));
 };
 
 /**

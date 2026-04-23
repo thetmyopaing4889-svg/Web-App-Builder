@@ -7,11 +7,16 @@
  */
 
 export * from "./authStatus";
+export * from "./bgRemoveBody";
+export * from "./bgRemoveResult";
+export * from "./captionBody";
+export * from "./captionResult";
 export * from "./character";
 export * from "./characterListResult";
 export * from "./createCharacterBody";
 export * from "./dashboardStats";
 export * from "./errorResult";
+export * from "./favoriteResult";
 export * from "./galleryItem";
 export * from "./galleryItemType";
 export * from "./galleryListResult";

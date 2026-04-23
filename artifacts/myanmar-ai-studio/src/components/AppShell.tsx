@@ -12,6 +12,7 @@ import {
   Video,
   LogOut,
   Sparkles,
+  Scissors,
 } from "lucide-react";
 
 const navItems = [
@@ -21,6 +22,7 @@ const navItems = [
   { path: "/gallery", label: "Gallery", labelMm: "ပြခန်း", icon: Images },
   { path: "/voice", label: "Voice", labelMm: "အသံ TTS", icon: Mic2 },
   { path: "/video", label: "Video", labelMm: "ဗီဒီယို", icon: Video },
+  { path: "/tools", label: "Tools", labelMm: "ကိရိယာ", icon: Scissors },
 ];
 
 function NavItem({ path, label, labelMm, icon: Icon }: { path: string; label: string; labelMm: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }) {

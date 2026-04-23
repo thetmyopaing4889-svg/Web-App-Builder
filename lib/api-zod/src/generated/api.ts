@@ -95,6 +95,9 @@ export const ListGalleryResponse = zod.object({
       provider: zod.string(),
       characterId: zod.number().nullish(),
       characterName: zod.string().nullish(),
+      isFavorite: zod.boolean(),
+      caption: zod.string().nullish(),
+      hashtags: zod.string().nullish(),
       createdAt: zod.string(),
     }),
   ),
@@ -211,6 +214,44 @@ export const DeleteCharacterParams = zod.object({
 
 export const DeleteCharacterResponse = zod.object({
   message: zod.string(),
+});
+
+/**
+ * @summary Toggle gallery item favorite
+ */
+export const ToggleFavoriteParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ToggleFavoriteResponse = zod.object({
+  id: zod.number(),
+  isFavorite: zod.boolean(),
+});
+
+/**
+ * @summary Remove background from an image
+ */
+export const RemoveBackgroundBody = zod.object({
+  imageUrl: zod.string(),
+});
+
+export const RemoveBackgroundResponse = zod.object({
+  imageUrl: zod.string(),
+  message: zod.string(),
+});
+
+/**
+ * @summary Generate Burmese TikTok caption and hashtags using AI
+ */
+export const GenerateCaptionBody = zod.object({
+  imageUrl: zod.string().optional(),
+  galleryItemId: zod.number().optional(),
+  imagePrompt: zod.string().optional(),
+});
+
+export const GenerateCaptionResponse = zod.object({
+  caption: zod.string(),
+  hashtags: zod.string(),
 });
 
 /**

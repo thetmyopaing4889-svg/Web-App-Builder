@@ -1,0 +1,20 @@
+{
+  "name": "Myanmar AI Content Studio",
+  "short_name": "မြန်မာ AI Studio",
+  "description": "Myanmar AI Content Studio — TikTok fruit baby characters for Burmese creators",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0f",
+  "theme_color": "#c9a227",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "utilities"],
+  "lang": "my"
+}

@@ -12,6 +12,7 @@ import CharactersPage from "@/pages/characters";
 import GalleryPage from "@/pages/gallery";
 import VoicePage from "@/pages/voice";
 import VideoPage from "@/pages/video";
+import ToolsPage from "@/pages/tools";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1 } },
@@ -41,6 +42,7 @@ function AuthGate() {
         <Route path="/gallery" component={GalleryPage} />
         <Route path="/voice" component={VoicePage} />
         <Route path="/video" component={VideoPage} />
+        <Route path="/tools" component={ToolsPage} />
         <Route component={NotFound} />
       </Switch>
     </AppShell>

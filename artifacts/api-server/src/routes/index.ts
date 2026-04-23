@@ -9,6 +9,7 @@ import templatesRouter from "./templates";
 import videosRouter from "./videos";
 import statsRouter from "./stats";
 import proxyRouter from "./proxy";
+import toolsRouter from "./tools";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(templatesRouter);
 router.use(videosRouter);
 router.use(statsRouter);
 router.use(proxyRouter);
+router.use(toolsRouter);
 
 export default router;

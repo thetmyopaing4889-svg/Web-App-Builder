@@ -82,6 +82,9 @@ export interface GalleryItem {
   provider: string;
   characterId?: number | null;
   characterName?: string | null;
+  isFavorite: boolean;
+  caption?: string | null;
+  hashtags?: string | null;
   createdAt: string;
 }
 
@@ -205,6 +208,31 @@ export interface RecentActivity {
   provider: string;
   characterName?: string | null;
   createdAt: string;
+}
+
+export interface FavoriteResult {
+  id: number;
+  isFavorite: boolean;
+}
+
+export interface BgRemoveBody {
+  imageUrl: string;
+}
+
+export interface BgRemoveResult {
+  imageUrl: string;
+  message: string;
+}
+
+export interface CaptionBody {
+  imageUrl?: string;
+  galleryItemId?: number;
+  imagePrompt?: string;
+}
+
+export interface CaptionResult {
+  caption: string;
+  hashtags: string;
 }
 
 export interface RecentActivityResult {

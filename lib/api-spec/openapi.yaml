@@ -271,6 +271,63 @@ paths:
               schema:
                 $ref: "#/components/schemas/MessageResult"
 
+  /gallery/{id}/favorite:
+    patch:
+      operationId: toggleFavorite
+      tags: [gallery]
+      summary: Toggle gallery item favorite
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated favorite status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FavoriteResult"
+
+  /tools/bg-remove:
+    post:
+      operationId: removeBackground
+      tags: [gallery]
+      summary: Remove background from an image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BgRemoveBody"
+      responses:
+        "200":
+          description: Image with transparent background
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BgRemoveResult"
+
+  /tools/caption:
+    post:
+      operationId: generateCaption
+      tags: [gallery]
+      summary: Generate Burmese TikTok caption and hashtags using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaptionBody"
+      responses:
+        "200":
+          description: Generated caption and hashtags
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaptionResult"
+
   /tts/generate:
     post:
       operationId: generateTts
@@ -491,9 +548,17 @@ components:
         characterName:
           type: string
           nullable: true
+        isFavorite:
+          type: boolean
+        caption:
+          type: string
+          nullable: true
+        hashtags:
+          type: string
+          nullable: true
         createdAt:
           type: string
-      required: [id, type, url, prompt, provider, createdAt]
+      required: [id, type, url, prompt, provider, isFavorite, createdAt]
 
     GalleryListResult:
       type: object
@@ -683,6 +748,51 @@ components:
         createdAt:
           type: string
       required: [id, type, url, prompt, provider, createdAt]
+
+    FavoriteResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        isFavorite:
+          type: boolean
+      required: [id, isFavorite]
+
+    BgRemoveBody:
+      type: object
+      properties:
+        imageUrl:
+          type: string
+      required: [imageUrl]
+
+    BgRemoveResult:
+      type: object
+      properties:
+        imageUrl:
+          type: string
+        message:
+          type: string
+      required: [imageUrl, message]
+
+    CaptionBody:
+      type: object
+      properties:
+        imageUrl:
+          type: string
+        galleryItemId:
+          type: integer
+        imagePrompt:
+          type: string
+      required: []
+
+    CaptionResult:
+      type: object
+      properties:
+        caption:
+          type: string
+        hashtags:
+          type: string
+      required: [caption, hashtags]
 
     RecentActivityResult:
       type: object

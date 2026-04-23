@@ -15,5 +15,8 @@ export interface GalleryItem {
   provider: string;
   characterId?: number | null;
   characterName?: string | null;
+  isFavorite: boolean;
+  caption?: string | null;
+  hashtags?: string | null;
   createdAt: string;
 }

@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, integer, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -9,6 +9,9 @@ export const galleryTable = pgTable("gallery", {
   prompt: text("prompt").notNull(),
   provider: text("provider").notNull(),
   characterId: integer("character_id"),
+  isFavorite: boolean("is_favorite").notNull().default(false),
+  caption: text("caption"),
+  hashtags: text("hashtags"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

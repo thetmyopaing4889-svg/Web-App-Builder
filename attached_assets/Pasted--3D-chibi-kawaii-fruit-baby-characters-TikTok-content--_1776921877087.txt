@@ -1,0 +1,90 @@
+အဲ့လိုဆို ရည်ရွယ်ချက် ရှင်းသွားပြီ — 3D chibi kawaii fruit baby characters ⇒ TikTok content. ဒါကတော့ အခု trending ဖြစ်နေတဲ့ niche ပါ (Italian brainrot, fruit babies, etc)။
+တိတိကျကျ နည်းလမ်း ပြောမယ်။
+🎯 သင့် Workflow (Free)
+Video တန်ဆာဆင်ဖို့ ၂ ဆင့် လိုတယ်:
+Image generate — chibi fruit baby ပုံ ထုတ်
+Image-to-video — ပုံကို လှုပ်ရှား animate
+အကောင်းဆုံး Free Tools
+📸 Step 1: Image Generation (ပုံထုတ်)
+Tool
+Free quota
+Quality
+Google AI Studio (Gemini 2.0 Flash Image / Imagen) ⭐
+တကယ် free, daily limit များ
+★★★★★
+Microsoft Designer / Bing Image Creator
+တစ်နေ့ ၁၅ boost free
+★★★★
+Leonardo.ai
+တစ်နေ့ ၁၅၀ tokens
+★★★★
+Tensor.art
+တစ်နေ့ free credits
+★★★
+Civitai
+Free SDXL/Flux generation
+★★★★
+Krea.ai
+Limited free
+★★★★
+Prompt example (သင့် style အတွက်):
+3D chibi kawaii style baby character, fusion of strawberry 
+and baby, big sparkly eyes, soft pastel colors, Pixar style, 
+cute round body, smooth render, white background, 
+high detail, adorable expression
+Prompt example (သင့် style အတွက်):
+3D chibi kawaii style baby character, fusion of strawberry 
+and baby, big sparkly eyes, soft pastel colors, Pixar style, 
+cute round body, smooth render, white background, 
+high detail, adorable expression
+🎬 Step 2: Image-to-Video (ပုံကို လှုပ်)
+Tool
+Free quota
+Length
+Hailuo AI (MiniMax) ⭐⭐
+တစ်နေ့ ၁၀၀၀ credit (~3-5 video)
+6s
+Kling AI ⭐
+တစ်နေ့ 6 free generations
+5s
+Vidu
+Daily free credits
+4s
+Pika Labs
+Free trial credits
+3s
+Runway Gen-3
+125 credits one-time
+5s
+Pollo AI
+Free daily
+varies
+ Face (LTX, Wan 2.1)
+Unlimited but slow queue
+3-5s
+Best combo အခမဲ့:
+Image → Google AI Studio (Gemini) က Nano Banana model — character consistency အရမ်းကောင်း
+Video → Hailuo + Kling ၂ ခု rotation သုံး (တစ်နေ့ ၈-၁၀ video ထုတ်နိုင်)
+🔊 Step 3: Audio (Background music/sound)
+Suno AI — တစ်နေ့ ၁၀ song free
+ElevenLabs — တစ်လ ၁၀ မိနစ် voice free
+CapCut — built-in royalty-free music
+✂️ Step 4: Edit + Compile
+CapCut (mobile/desktop) — အခမဲ့၊ TikTok format အတွက် အကောင်းဆုံး
+Multiple clips ဆက်၊ music ထည့်၊ caption ထည့်၊ effect ထည့်
+နံနက်:
+  - Google AI Studio မှာ character ပုံ ၅-၁၀ ပုံ generate
+  - အကောင်းဆုံး ၃-၄ ပုံ ရွေး
+
+နေ့လည်:
+  - Hailuo မှာ ပုံ ၂ ပုံ → video (6s × 2)
+  - Kling မှာ ပုံ ၂ ပုံ → video (5s × 2)
+  - စုစုပေါင်း ၂၀-၂၂ စက္ကန့် raw footage
+
+ညနေ:
+  - CapCut မှာ ဆက်
+  - Suno က music ထည့်
+  - Caption + transition
+  - TikTok တင်
+
+

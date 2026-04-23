@@ -66,8 +66,8 @@ A personal TikTok content creation tool for a Burmese creator making 3D chibi fr
 4. `gemini` — Gemini 2.0 flash preview image generation
 
 **Video providers** (`artifacts/api-server/src/routes/videos.ts`):
-1. `fal` — fal.ai Kling Video v1.6 image-to-video, 5-sec 9:16 clips, uses queue polling (~2-3 min)
-2. `huggingface` — LTX-Video via HuggingFace inference API
+1. `kie` — kie.ai Kling 2.6 image-to-video, portrait 9:16, 5-sec clips, async task polling (~2-3 min). Uses KIE_API_KEY.
+2. `huggingface` — LTX-Video via HuggingFace inference API (text-to-video, free fallback)
 
 **Auth:** cookie-session with SESSION_SECRET env var, validated against APP_PASSWORD env var.
 
@@ -83,6 +83,8 @@ A personal TikTok content creation tool for a Burmese creator making 3D chibi fr
 - `GEMINI_API_KEY` — Google Gemini API key
 - `HUGGING_FACE_TOKEN` — HuggingFace token for FLUX and LTX-Video
 - `SESSION_SECRET` — cookie session secret
+- `KIE_API_KEY` — kie.ai API key for Kling 2.6 image-to-video (free credits on signup)
+- `AIMLAPI_KEY` — aimlapi.com key (added but credits exhausted on free tier)
 
 ### Known quirks
 - Tailwind v4 does not support `@apply dark` or `.dark {}` blocks — all dark theme colors are in `:root`

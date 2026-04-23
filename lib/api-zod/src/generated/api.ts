@@ -291,13 +291,13 @@ export const ListFestivalsResponse = zod.object({
 /**
  * @summary Generate a video from an image
  */
-export const generateVideoBodyProviderDefault = `huggingface`;
+export const generateVideoBodyProviderDefault = `kie`;
 
 export const GenerateVideoBody = zod.object({
   imageUrl: zod.string(),
   motionPrompt: zod.string(),
   provider: zod
-    .enum(["huggingface", "fal", "replicate"])
+    .enum(["kie", "huggingface", "fal"])
     .default(generateVideoBodyProviderDefault),
   galleryItemId: zod.number().optional(),
 });

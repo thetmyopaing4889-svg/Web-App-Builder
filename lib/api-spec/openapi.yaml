@@ -627,8 +627,8 @@ components:
           type: string
         provider:
           type: string
-          enum: [huggingface, fal, replicate]
-          default: huggingface
+          enum: [kie, huggingface, fal]
+          default: kie
         galleryItemId:
           type: integer
       required: [imageUrl, motionPrompt]

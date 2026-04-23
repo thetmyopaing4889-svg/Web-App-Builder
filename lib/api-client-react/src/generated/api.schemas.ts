@@ -158,9 +158,9 @@ export type GenerateVideoBodyProvider =
   (typeof GenerateVideoBodyProvider)[keyof typeof GenerateVideoBodyProvider];
 
 export const GenerateVideoBodyProvider = {
+  kie: "kie",
   huggingface: "huggingface",
   fal: "fal",
-  replicate: "replicate",
 } as const;
 
 export interface GenerateVideoBody {

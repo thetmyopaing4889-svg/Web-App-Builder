@@ -5,70 +5,117 @@ import { GenerateVideoBody, GenerateVideoResponse } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
-// fal.ai Kling video image-to-video using queue API
-async function generateVideoWithFal(imageUrl: string, prompt: string): Promise<string> {
-  const apiKey = process.env.FAL_API_KEY;
-  if (!apiKey) throw new Error("FAL_API_KEY not set");
+// kie.ai Kling 2.6 image-to-video
+async function generateVideoWithKie(imageUrl: string, prompt: string): Promise<string> {
+  const apiKey = process.env.KIE_API_KEY;
+  if (!apiKey) throw new Error("KIE_API_KEY not set");
 
-  const APP_ID = "fal-ai/kling-video/v1.6/standard/image-to-video";
   const headers = {
-    "Authorization": `Key ${apiKey}`,
+    "Authorization": `Bearer ${apiKey}`,
     "Content-Type": "application/json",
   };
 
-  // Submit to queue
-  const submitResp = await fetch(`https://queue.fal.run/${APP_ID}`, {
+  // Submit task
+  const submitResp = await fetch("https://api.kie.ai/api/v1/jobs/createTask", {
     method: "POST",
     headers,
     body: JSON.stringify({
-      prompt,
-      image_url: imageUrl,
-      duration: "5",
-      aspect_ratio: "9:16",
+      model: "kling-2.6/image-to-video",
+      input: {
+        prompt,
+        image_urls: [imageUrl],
+        aspect_ratio: "portrait",
+        duration: "5",
+        mode: "std",
+        sound: false,
+      },
     }),
     signal: AbortSignal.timeout(30000),
   });
 
   if (!submitResp.ok) {
     const text = await submitResp.text();
-    throw new Error(`fal.ai submit error: ${submitResp.status} ${text}`);
+    throw new Error(`kie.ai submit error: ${submitResp.status} ${text}`);
   }
 
-  const submitted = await submitResp.json() as { request_id: string };
-  const requestId = submitted.request_id;
-  if (!requestId) throw new Error("No request_id from fal.ai");
+  const submitted = await submitResp.json() as { code: number; msg: string; data?: { taskId: string } };
+  if (submitted.code !== 200 || !submitted.data?.taskId) {
+    throw new Error(`kie.ai task error: ${submitted.msg}`);
+  }
 
-  // Poll for result — up to 4 minutes
-  const deadline = Date.now() + 4 * 60 * 1000;
+  const taskId = submitted.data.taskId;
+
+  // Poll for result — up to 5 minutes
+  const deadline = Date.now() + 5 * 60 * 1000;
   while (Date.now() < deadline) {
-    await new Promise((r) => setTimeout(r, 6000));
+    await new Promise((r) => setTimeout(r, 8000));
 
     const statusResp = await fetch(
-      `https://queue.fal.run/${APP_ID}/requests/${requestId}/status`,
+      `https://api.kie.ai/api/v1/jobs/recordInfo?taskId=${taskId}`,
       { headers, signal: AbortSignal.timeout(15000) }
     );
 
     if (!statusResp.ok) continue;
-    const status = await statusResp.json() as { status: string };
 
-    if (status.status === "COMPLETED") {
-      const resultResp = await fetch(
-        `https://queue.fal.run/${APP_ID}/requests/${requestId}`,
-        { headers, signal: AbortSignal.timeout(15000) }
-      );
-      if (!resultResp.ok) throw new Error("Failed to fetch fal result");
-      const result = await resultResp.json() as { video?: { url: string } };
-      if (!result.video?.url) throw new Error("No video URL in fal result");
-      return result.video.url;
+    const status = await statusResp.json() as {
+      code: number;
+      data?: {
+        state: string;
+        resultJson?: string;
+        failMsg?: string;
+      };
+    };
+
+    if (status.code !== 200 || !status.data) continue;
+
+    const { state, resultJson, failMsg } = status.data;
+
+    if (state === "success" && resultJson) {
+      const result = JSON.parse(resultJson) as {
+        resultUrls?: string[];
+        videos?: Array<{ url: string }>;
+        url?: string;
+      };
+      const videoUrl = result.resultUrls?.[0] ?? result.videos?.[0]?.url ?? result.url;
+      if (!videoUrl) throw new Error("No video URL in kie.ai result");
+      return videoUrl;
     }
 
-    if (status.status === "FAILED") {
-      throw new Error("fal.ai video generation failed");
+    if (state === "failed" || state === "error") {
+      throw new Error(`kie.ai task failed: ${failMsg ?? state}`);
     }
-    // IN_QUEUE or IN_PROGRESS — keep polling
+    // waiting / processing — keep polling
   }
 
-  throw new Error("fal.ai video generation timed out");
+  throw new Error("kie.ai video generation timed out");
+}
+
+// HuggingFace LTX-Video (text-to-video, free fallback)
+async function generateVideoWithHuggingFace(prompt: string): Promise<string | null> {
+  const token = process.env.HUGGING_FACE_TOKEN;
+  if (!token) return null;
+
+  const response = await fetch(
+    "https://api-inference.huggingface.co/models/Lightricks/LTX-Video",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        inputs: prompt,
+        parameters: { num_frames: 24, fps: 8 },
+      }),
+      signal: AbortSignal.timeout(120000),
+    }
+  );
+
+  if (!response.ok) return null;
+
+  const blob = await response.arrayBuffer();
+  const base64 = Buffer.from(blob).toString("base64");
+  return `data:video/mp4;base64,${base64}`;
 }
 
 router.post("/videos/generate", async (req, res): Promise<void> => {
@@ -78,45 +125,18 @@ router.post("/videos/generate", async (req, res): Promise<void> => {
     return;
   }
 
-  const { imageUrl, motionPrompt, provider = "fal" } = parsed.data;
+  const { imageUrl, motionPrompt, provider = "kie" } = parsed.data;
 
   try {
     let videoUrl: string | null = null;
 
-    if (provider === "fal") {
-      try {
-        videoUrl = await generateVideoWithFal(imageUrl, motionPrompt);
-      } catch (err) {
-        req.log.warn({ err }, "fal.ai video failed");
-      }
+    if (provider === "kie") {
+      videoUrl = await generateVideoWithKie(imageUrl, motionPrompt);
     } else if (provider === "huggingface") {
-      const token = process.env.HUGGING_FACE_TOKEN;
-      if (token) {
-        try {
-          const response = await fetch(
-            "https://api-inference.huggingface.co/models/Lightricks/LTX-Video",
-            {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                inputs: motionPrompt,
-                parameters: { num_frames: 24, fps: 8 },
-              }),
-              signal: AbortSignal.timeout(120000),
-            }
-          );
-          if (response.ok) {
-            const blob = await response.arrayBuffer();
-            const base64 = Buffer.from(blob).toString("base64");
-            videoUrl = `data:video/mp4;base64,${base64}`;
-          }
-        } catch (err) {
-          req.log.warn({ err }, "HuggingFace video failed");
-        }
-      }
+      videoUrl = await generateVideoWithHuggingFace(motionPrompt);
+    } else if (provider === "fal") {
+      // fal.ai kept for backwards compat but balance likely exhausted
+      throw new Error("fal.ai provider not available");
     }
 
     if (!videoUrl) {
@@ -132,7 +152,7 @@ router.post("/videos/generate", async (req, res): Promise<void> => {
         id: row.id,
         videoUrl: imageUrl,
         status: "pending",
-        message: "Video generation is processing or timed out. Try again shortly.",
+        message: "Video generation timed out or failed. Try again.",
       }));
       return;
     }
